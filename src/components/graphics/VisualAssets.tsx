@@ -53,9 +53,10 @@ export function NeuralLatticeCanvas({ className = '' }: { className?: string }) 
     const resize = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const effectiveDpr = width < 480 ? Math.min(window.devicePixelRatio || 1, 1.5) : dpr;
+      canvas.width = width * effectiveDpr;
+      canvas.height = height * effectiveDpr;
+      ctx.setTransform(effectiveDpr, 0, 0, effectiveDpr, 0, 0);
     };
     resize();
     const ro = new ResizeObserver(resize);

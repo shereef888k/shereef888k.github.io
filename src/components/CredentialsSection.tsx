@@ -51,7 +51,7 @@ export default function CredentialsSection({
   return (
     <>
       {/* Strategic Light Editorial Section: Education & University NSS Achievement */}
-      <section id="education" className="relative overflow-hidden bg-light-bg py-20 text-light-ink sm:py-28">
+      <section id="education" className="relative overflow-x-clip bg-light-bg py-16 text-light-ink sm:py-24 lg:py-28">
         <div aria-hidden className="bg-tech-grid-light pointer-events-none absolute inset-0" />
 
         <div className="gutter relative z-10">
@@ -74,9 +74,9 @@ export default function CredentialsSection({
               whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.6, ease: EASE }}
-              className="mb-10 grid items-center gap-8 rounded-2xl border border-light-border bg-light-surface p-6 shadow-[0_18px_45px_rgba(8,11,20,0.06)] lg:grid-cols-[1.25fr_minmax(0,360px)] sm:p-8"
+              className="mb-10 grid grid-cols-[minmax(0,1fr)] items-center gap-8 rounded-2xl border border-light-border bg-light-surface p-5 shadow-[0_18px_45px_rgba(8,11,20,0.06)] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,360px)] sm:p-8"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2FF] px-3 py-1 font-mono text-[11px] font-semibold text-[#1D4ED8]">
                     <GraduationCap className="h-3.5 w-3.5" />
@@ -149,18 +149,18 @@ export default function CredentialsSection({
               whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.65, ease: EASE }}
-              className="rounded-2xl border border-[#CBD5E1] bg-navy p-6 text-ink-text shadow-[0_24px_60px_rgba(8,11,20,0.16)] sm:p-9"
+              className="rounded-2xl border border-[#CBD5E1] bg-navy p-5 text-ink-text shadow-[0_24px_60px_rgba(8,11,20,0.16)] sm:p-9"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-cyan/35 bg-cyan/10 px-3.5 py-1 font-mono text-xs font-semibold text-cyan">
-                  <Award className="h-4 w-4" />
+                  <Award className="h-4 w-4 shrink-0" />
                   Featured University Honor · 2025–26
                 </span>
                 <span className="font-mono text-xs text-muted">{nssAward.institution}</span>
               </div>
 
-              <div className="mt-6 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-                <div>
+              <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
+                <div className="min-w-0">
                   <h3 className="font-display text-2xl font-bold text-ink-text sm:text-4xl">
                     {nssAward.title}
                   </h3>
@@ -177,6 +177,7 @@ export default function CredentialsSection({
                     <motion.button
                       key={photo.src}
                       type="button"
+                      aria-label={`Inspect ceremony photo: ${photo.alt}`}
                       initial={reduced ? undefined : { opacity: 0, scale: 0.96 }}
                       whileInView={reduced ? undefined : { opacity: 1, scale: 1 }}
                       viewport={{ once: true, amount: 0.2 }}
@@ -222,7 +223,7 @@ export default function CredentialsSection({
       </section>
 
       {/* Dark Certification Gallery Section */}
-      <section id="certifications" className="relative overflow-hidden bg-navy py-20 sm:py-28">
+      <section id="certifications" className="relative overflow-x-clip bg-navy py-16 sm:py-24 lg:py-28">
         <div aria-hidden className="bg-tech-grid pointer-events-none absolute inset-0 opacity-40" />
 
         <div className="gutter relative z-10">
@@ -281,7 +282,7 @@ export default function CredentialsSection({
             </div>
 
             {/* 3D Hover Tilt Certificate Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[600px]:grid-cols-2 lg:grid-cols-3">
               {visibleCerts.map((cert, idx) => {
                 const isMicrosoft = cert.category === 'Microsoft';
                 return (
@@ -291,10 +292,11 @@ export default function CredentialsSection({
                     whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
                     viewport={{ once: true, amount: 0.1 }}
                     transition={{ duration: 0.42, delay: Math.min(idx, 8) * 0.035, ease: EASE }}
+                    className="min-w-0"
                   >
                     <TiltCard max={5} lift={-4} className="group h-full rounded-2xl">
                       <article
-                        className={`flex h-full flex-col justify-between rounded-2xl border bg-surface p-5 transition duration-300 ${
+                        className={`flex h-full min-w-0 flex-col justify-between rounded-2xl border bg-surface p-5 transition duration-300 ${
                           isMicrosoft
                             ? 'border-electric/35 hover:border-cyan/70 hover:shadow-[0_18px_45px_rgba(77,141,255,0.14)]'
                             : 'border-white/[0.08] hover:border-electric/50 hover:shadow-[0_18px_45px_rgba(8,11,20,0.5)]'

@@ -45,11 +45,11 @@ export default function ProjectsSection({ onOpenProject }: { onOpenProject: (p: 
   );
 
   return (
-    <section id="projects" className="relative overflow-hidden bg-navy py-20 sm:py-28">
+    <section id="projects" className="relative overflow-x-clip bg-navy py-16 sm:py-24 lg:py-28">
       <div aria-hidden className="bg-tech-grid pointer-events-none absolute inset-0 opacity-45" />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[860px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(54,217,232,0.08),transparent)] blur-2xl"
+        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[min(95vw,860px)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(54,217,232,0.08),transparent)] blur-2xl"
       />
 
       <div className="gutter relative z-10">
@@ -60,7 +60,7 @@ export default function ProjectsSection({ onOpenProject }: { onOpenProject: (p: 
             title="Selected AI, Healthcare & Robotics Systems"
             aside={
               <div className="space-y-2">
-                <ClinicalPulseLine className="w-56" />
+                <ClinicalPulseLine className="w-full max-w-[224px]" />
                 <p className="text-sm leading-relaxed text-muted">
                   Healthcare AI web platforms, clinical triage &amp; report intelligence, analytics dashboards, NLP projects, and autonomous robotics.
                 </p>
@@ -103,14 +103,14 @@ export default function ProjectsSection({ onOpenProject }: { onOpenProject: (p: 
               })}
             </div>
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-cyan">
-              <HeartPulse className="h-3.5 w-3.5" />
+              <HeartPulse className="h-3.5 w-3.5 shrink-0" />
               Healthcare AI Priority Track
             </span>
           </div>
 
           {/* Flagship Healthcare AI Tier */}
           {flagshipHealthcare.length > 0 && (
-            <div className="mb-8 grid gap-6 lg:grid-cols-2">
+            <div className="mb-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
               {flagshipHealthcare.map((project, idx) => (
                 <ProjectCard
                   key={project.id}
@@ -125,7 +125,7 @@ export default function ProjectsSection({ onOpenProject }: { onOpenProject: (p: 
 
           {/* Secondary Featured Grid */}
           {secondaryProjects.length > 0 && (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
               {secondaryProjects.map((project, idx) => (
                 <ProjectCard
                   key={project.id}
@@ -161,17 +161,36 @@ function ProjectCard({
       whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, delay: Math.min(index, 4) * 0.06, ease: EASE }}
-      className="h-full"
+      className="h-full min-w-0"
     >
       <TiltCard max={3.5} lift={-5} className="group h-full rounded-2xl">
         <article
-          className={`relative flex h-full flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-300 ${
+          className={`relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-300 ${
             featured
               ? 'border-cyan/30 shadow-[0_24px_60px_rgba(8,11,20,0.65)] hover:border-cyan/75 hover:shadow-[0_28px_70px_rgba(54,217,232,0.14)]'
               : 'border-white/[0.09] hover:border-electric/60 hover:shadow-[0_24px_60px_rgba(77,141,255,0.12)]'
           }`}
         >
-          {/* Visual Cover with smooth hover zoom */}
+          {/* Dedicated Top Meta Bar (prevents badges overlapping artwork on 320px screens) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-navy/60 px-4 py-2.5 sm:px-6">
+            <span
+              className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                project.featuredHealthcare ? 'text-cyan' : 'text-electric'
+              }`}
+            >
+              {project.featuredHealthcare ? (
+                <HeartPulse className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <Cpu className="h-3.5 w-3.5 shrink-0" />
+              )}
+              {project.category}
+            </span>
+            <span className="font-mono text-[10px] text-muted">
+              {project.status} · {project.year}
+            </span>
+          </div>
+
+          {/* Unobstructed Visual Cover with smooth hover zoom */}
           <div
             role="button"
             tabIndex={0}
@@ -192,43 +211,23 @@ function ProjectCard({
               <ProjectVisualArt project={project} />
             </div>
 
-            <div className="absolute inset-x-4 top-4 flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] backdrop-blur-md ${
-                  project.featuredHealthcare
-                    ? 'border-cyan/45 bg-navy/85 text-cyan'
-                    : 'border-white/15 bg-navy/85 text-ink-text'
-                }`}
-              >
-                {project.featuredHealthcare ? (
-                  <HeartPulse className="h-3 w-3" />
-                ) : (
-                  <Cpu className="h-3 w-3 text-electric" />
-                )}
-                {project.category}
-              </span>
-              <span className="rounded-md border border-white/15 bg-navy/85 px-2.5 py-0.5 font-mono text-[10px] text-muted backdrop-blur-md">
-                {project.status} · {project.year}
-              </span>
-            </div>
-
             {project.hasHardwareMedia && (
-              <div className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full border border-cyan/40 bg-navy/90 px-3 py-1 font-mono text-[10px] font-medium text-cyan backdrop-blur">
-                <PlayCircle className="h-3.5 w-3.5" />
-                4 Photos · 5 Test Videos Inside
+              <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-cyan/40 bg-navy/90 px-3 py-1 font-mono text-[10px] font-medium text-cyan backdrop-blur sm:left-4">
+                <PlayCircle className="h-3.5 w-3.5 shrink-0" />
+                4 Photos · 5 Test Videos
               </div>
             )}
           </div>
 
           {/* Card Content */}
-          <div className="flex flex-1 flex-col p-5 sm:p-7">
-            <h3 className="font-display text-xl font-bold leading-snug text-ink-text transition-colors duration-200 group-hover:text-cyan sm:text-2xl">
+          <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-7">
+            <h3 className="font-display text-lg font-bold leading-snug text-ink-text transition-colors duration-200 group-hover:text-cyan sm:text-xl md:text-2xl">
               <button type="button" onClick={onOpen} className="text-left focus-ring">
                 {project.title}
               </button>
             </h3>
 
-            <p className="mt-3 text-sm leading-relaxed text-muted">{project.summary}</p>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.summary}</p>
 
             {featured && (
               <div className="mt-4 rounded-xl border border-white/[0.06] bg-navy/70 p-3.5 transition-colors duration-200 group-hover:border-cyan/25">
@@ -240,7 +239,7 @@ function ProjectCard({
             )}
 
             {/* Tech Stack */}
-            <div className="mt-5 flex flex-wrap gap-1.5">
+            <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-5">
               {project.stack.map((tech) => (
                 <span
                   key={tech}
@@ -257,7 +256,7 @@ function ProjectCard({
                 type="button"
                 whileTap={reduced ? undefined : { scale: 0.97 }}
                 onClick={onOpen}
-                className="group/btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-surface-2 px-4 py-2 text-xs font-semibold text-ink-text transition hover:bg-electric hover:text-white"
+                className="group/btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-surface-2 px-4 py-2 text-xs font-semibold text-ink-text transition hover:bg-electric hover:text-white"
               >
                 Case Details
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
@@ -269,7 +268,7 @@ function ProjectCard({
                   target="_blank"
                   rel="noreferrer"
                   data-cursor="open"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-cyan/35 bg-cyan/10 px-4 py-2 font-mono text-xs font-medium text-cyan transition hover:bg-cyan/20 active:scale-[0.98]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-cyan/35 bg-cyan/10 px-4 py-2 font-mono text-xs font-medium text-cyan transition hover:bg-cyan/20 active:scale-[0.98]"
                 >
                   Live Demo
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -282,7 +281,7 @@ function ProjectCard({
                   target="_blank"
                   rel="noreferrer"
                   data-cursor="open"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2 font-mono text-xs font-medium text-muted transition hover:border-white/35 hover:text-ink-text active:scale-[0.98]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2 font-mono text-xs font-medium text-muted transition hover:border-white/35 hover:text-ink-text active:scale-[0.98]"
                 >
                   <GitHubIcon className="h-3.5 w-3.5" />
                   Code

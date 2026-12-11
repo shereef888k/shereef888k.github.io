@@ -29,7 +29,6 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
   useMotionValueEvent(scrollY, 'change', (y) => {
     setScrolled(y > 28);
 
-    // Deterministic bidirectional active-section detection when scrolling down or up
     const probeY = y + window.innerHeight * 0.34;
     let current: string = 'home';
     for (const item of NAV_ITEMS) {
@@ -76,7 +75,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
             : 'bg-gradient-to-b from-navy/90 via-navy/45 to-transparent'
         }`}
       >
-        <div className="container-max flex h-[66px] items-center justify-between gap-4 md:h-[74px]">
+        <div className="container-max flex h-[64px] items-center justify-between gap-3 md:h-[72px]">
           {/* Brand emblem */}
           <motion.button
             type="button"
@@ -84,9 +83,9 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
             whileTap={reduced ? undefined : { scale: 0.98 }}
             onClick={() => navigate('home')}
             aria-label="Muhammed Shereef K. — Back to top"
-            className="group flex items-center gap-3 text-left"
+            className="group flex shrink-0 items-center gap-2.5 text-left"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-electric/35 bg-surface-2 transition group-hover:border-cyan/60">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-electric/35 bg-surface-2 transition group-hover:border-cyan/60">
               <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden>
                 <path
                   d="M21 9.5C19.2 8 17 7.4 14.8 7.4C11.2 7.4 8.6 9.4 8.6 12.2C8.6 17.8 23.4 15.2 23.4 21.2C23.4 24 20.6 25.6 16.8 25.6C13.8 25.6 11.4 24.6 9.4 22.8"
@@ -98,14 +97,18 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
               </svg>
             </span>
             <span className="hidden sm:block">
-              <span className="block font-display text-sm font-bold tracking-tight text-ink-text">SHEREEF</span>
-              <span className="block font-mono text-[10px] tracking-[0.18em] text-muted">AI/ML · FULL-STACK</span>
+              <span className="block whitespace-nowrap font-display text-sm font-bold tracking-tight text-ink-text">
+                SHEREEF
+              </span>
+              <span className="hidden whitespace-nowrap font-mono text-[10px] tracking-[0.16em] text-muted xl:block">
+                AI/ML · FULL-STACK
+              </span>
             </span>
           </motion.button>
 
-          {/* Desktop navigation */}
+          {/* Desktop / Large-tablet navigation */}
           <nav
-            className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-surface/75 p-1 backdrop-blur-md lg:flex"
+            className="hidden items-center gap-0.5 rounded-full border border-white/[0.08] bg-surface/75 p-1 backdrop-blur-md lg:flex xl:gap-1"
             aria-label="Primary navigation"
           >
             {NAV_ITEMS.map((item) => {
@@ -115,7 +118,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
                   key={item.id}
                   type="button"
                   onClick={() => navigate(item.id)}
-                  className={`group relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`group relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors xl:px-3.5 xl:text-xs ${
                     isActive ? 'text-ink-text' : 'text-muted hover:text-ink-text'
                   }`}
                 >
@@ -135,14 +138,14 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
           </nav>
 
           {/* Actions & mobile trigger */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <Magnetic>
               <button
                 type="button"
                 onClick={onOpenResume}
-                className="hidden items-center gap-2 rounded-lg border border-white/15 bg-surface/85 px-3.5 py-2 font-mono text-xs font-medium text-ink-text transition hover:border-cyan/60 hover:text-cyan sm:inline-flex"
+                className="hidden whitespace-nowrap items-center gap-1.5 rounded-lg border border-white/15 bg-surface/85 px-3 py-2 font-mono text-[11px] font-medium text-ink-text transition hover:border-cyan/60 hover:text-cyan sm:inline-flex xl:px-3.5 xl:text-xs"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 shrink-0" />
                 Resume
               </button>
             </Magnetic>
@@ -150,7 +153,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
               <button
                 type="button"
                 onClick={() => navigate('contact')}
-                className="hidden rounded-lg bg-electric px-4 py-2 text-xs font-semibold text-white shadow-[0_0_24px_rgba(77,141,255,0.28)] transition hover:bg-electric/90 md:inline-flex"
+                className="hidden whitespace-nowrap rounded-lg bg-electric px-3.5 py-2 text-[11px] font-semibold text-white shadow-[0_0_24px_rgba(77,141,255,0.28)] transition hover:bg-electric/90 md:inline-flex xl:px-4 xl:text-xs"
               >
                 Get in Touch
               </button>
@@ -169,7 +172,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
         </div>
       </div>
 
-      {/* Mobile navigation drawer */}
+      {/* Mobile & Tablet navigation drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.nav
@@ -178,7 +181,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: EASE }}
-            className="gutter max-h-[calc(100svh-66px)] overflow-y-auto border-b border-white/10 bg-navy/95 pb-8 pt-4 backdrop-blur-xl lg:hidden"
+            className="gutter max-h-[calc(100svh-64px)] overflow-y-auto border-b border-white/10 bg-navy/95 pb-8 pt-4 backdrop-blur-xl lg:hidden"
           >
             <div className="container-max flex flex-col gap-1">
               {NAV_ITEMS.map((item, i) => {

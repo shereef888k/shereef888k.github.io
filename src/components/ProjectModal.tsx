@@ -76,10 +76,12 @@ export default function ProjectModal({
           transition={{ duration: 0.35, ease: EASE }}
           className="relative mx-auto min-h-full max-w-4xl overflow-hidden border border-white/10 bg-surface shadow-2xl sm:min-h-0 sm:rounded-2xl"
         >
-          {/* Header Visual */}
-          <div className="relative h-60 sm:h-80">
-            <ProjectVisualArt project={project} />
-            <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent" />
+          {/* Header Visual (flex layout prevents title overlapping close button on 320px screens) */}
+          <div className="relative flex min-h-[220px] flex-col justify-end overflow-hidden p-5 pt-16 sm:min-h-[280px] sm:p-8 sm:pt-20">
+            <div className="absolute inset-0">
+              <ProjectVisualArt project={project} />
+              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/45 to-transparent" />
+            </div>
 
             <button
               ref={closeRef}
@@ -92,7 +94,7 @@ export default function ProjectModal({
               <X className="h-5 w-5" />
             </button>
 
-            <div className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-6">
+            <div className="relative z-10 min-w-0">
               <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs">
                 <span className="rounded-full border border-cyan/40 bg-navy/85 px-3 py-1 text-cyan">
                   {project.category}

@@ -23,7 +23,7 @@ export default function SkillsSection() {
     selectedId === 'all' ? skillCategories : skillCategories.filter((c) => c.id === selectedId);
 
   return (
-    <section id="skills" className="relative overflow-hidden bg-navy py-20 sm:py-28">
+    <section id="skills" className="relative overflow-x-clip bg-navy py-16 sm:py-24 lg:py-28">
       <div aria-hidden className="bg-tech-grid pointer-events-none absolute inset-0 opacity-45" />
 
       <div className="gutter relative z-10">
@@ -99,7 +99,11 @@ export default function SkillsSection() {
           </div>
 
           {/* Domain Groups Grid */}
-          <div className={`grid gap-6 ${selectedId === 'all' ? 'md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
+          <div
+            className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${
+              selectedId === 'all' ? 'md:grid-cols-2 xl:grid-cols-3' : ''
+            }`}
+          >
             {visibleCategories.map((category, idx) => {
               const Icon = CATEGORY_ICONS[category.id] ?? Code2;
               return (
@@ -109,7 +113,7 @@ export default function SkillsSection() {
                   whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.5, delay: Math.min(idx, 5) * 0.05, ease: EASE }}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-surface p-6 transition hover:border-electric/45"
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-surface p-5 transition hover:border-electric/45 sm:p-6"
                 >
                   {/* Animated top accent indicator line when section/card becomes visible */}
                   <motion.div
@@ -145,8 +149,8 @@ export default function SkillsSection() {
                   </div>
 
                   <ul
-                    className={`mt-5 grid gap-2.5 ${
-                      selectedId === 'all' ? 'grid-cols-1 sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'
+                    className={`mt-5 grid grid-cols-[minmax(0,1fr)] gap-2.5 ${
+                      selectedId === 'all' ? 'min-[560px]:grid-cols-2' : 'min-[560px]:grid-cols-2 lg:grid-cols-3'
                     }`}
                   >
                     {category.skills.map((skill, sIdx) => (
@@ -156,7 +160,7 @@ export default function SkillsSection() {
                         whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.1 }}
                         transition={{ duration: 0.35, delay: Math.min(sIdx, 8) * 0.03, ease: EASE }}
-                        className="group/item flex items-start gap-3 rounded-xl border border-white/[0.05] bg-navy/75 px-3.5 py-3 transition duration-200 hover:-translate-y-0.5 hover:border-cyan/40 hover:bg-surface-2/85"
+                        className="group/item flex min-w-0 items-start gap-3 rounded-xl border border-white/[0.05] bg-navy/75 px-3.5 py-3 transition duration-200 hover:-translate-y-0.5 hover:border-cyan/40 hover:bg-surface-2/85"
                       >
                         <span
                           className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-semibold transition-transform duration-200 group-hover/item:scale-105"

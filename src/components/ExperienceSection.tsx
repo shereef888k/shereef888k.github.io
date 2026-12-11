@@ -59,7 +59,7 @@ export default function ExperienceSection({
   }, [reduced]);
 
   return (
-    <section id="experience" ref={sectionRef} className="relative overflow-hidden bg-surface py-20 sm:py-28">
+    <section id="experience" ref={sectionRef} className="relative overflow-x-clip bg-surface py-16 sm:py-24 lg:py-28">
       <div className="gutter relative z-10">
         <div className="container-max">
           <SectionHeader
@@ -73,7 +73,7 @@ export default function ExperienceSection({
             }
           />
 
-          <div className="relative pl-6 sm:pl-10">
+          <div className="relative pl-7 sm:pl-10">
             {/* Background timeline track */}
             <div aria-hidden className="absolute bottom-2 left-2 top-2 w-px bg-white/10 sm:left-3.5" />
             {/* Animated GSAP timeline fill (scrubs smoothly down & up) */}
@@ -91,12 +91,12 @@ export default function ExperienceSection({
                   whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.6, delay: idx * 0.1, ease: EASE }}
-                  className="group relative rounded-2xl border border-white/[0.08] bg-navy p-6 transition duration-300 hover:border-electric/45 sm:p-8"
+                  className="group relative min-w-0 rounded-2xl border border-white/[0.08] bg-navy p-5 transition duration-300 hover:border-electric/45 sm:p-8"
                 >
                   {/* Timeline node animated by GSAP */}
                   <span
                     aria-hidden
-                    className="exp-node absolute -left-[25px] top-8 flex h-4 w-4 items-center justify-center rounded-full border-2 border-cyan bg-navy shadow-[0_0_12px_rgba(54,217,232,0.45)] sm:-left-[34px]"
+                    className="exp-node absolute -left-[28px] top-8 flex h-4 w-4 items-center justify-center rounded-full border-2 border-cyan bg-navy shadow-[0_0_12px_rgba(54,217,232,0.45)] sm:-left-[34px]"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
                   </span>
