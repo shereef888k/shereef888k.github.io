@@ -16,9 +16,9 @@ for (const w of [1100, 720, 420]) {
     .toFile(`${OUT}/portrait-${w}.webp`);
 }
 
-// Social share image (1200x630) on dark cinematic backdrop
+// Social share image (1200x630) on midnight navy backdrop
 const portrait = await sharp('profile.jpeg')
-  .resize({ height: 580, width: 480, fit: 'cover', position: 'top' })
+  .resize({ height: 580, width: 470, fit: 'cover', position: 'top' })
   .png()
   .toBuffer();
 
@@ -27,33 +27,39 @@ await sharp({
     width: 1200,
     height: 630,
     channels: 4,
-    background: '#07070a'
-  }
+    background: '#080B14',
+  },
 })
   .composite([
     {
       input: Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <radialGradient id="g" cx="75%" cy="50%" r="45%">
-            <stop offset="0%" stop-color="#e5132b" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#e5132b" stop-opacity="0"/>
+          <radialGradient id="g1" cx="76%" cy="46%" r="48%">
+            <stop offset="0%" stop-color="#4D8DFF" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#4D8DFF" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="g2" cx="22%" cy="82%" r="42%">
+            <stop offset="0%" stop-color="#36D9E8" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#36D9E8" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="1200" height="630" fill="url(#g)"/>
-      </svg>`)
+        <rect width="1200" height="630" fill="url(#g1)"/>
+        <rect width="1200" height="630" fill="url(#g2)"/>
+      </svg>`),
     },
-    { input: portrait, top: 25, left: 680 },
+    { input: portrait, top: 25, left: 685 },
     {
       input: Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-        <text x="72" y="280" font-family="Impact, sans-serif" font-size="110" fill="#f4f1ec" letter-spacing="4">SHEREEF</text>
-        <text x="78" y="336" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="24" fill="#ff3d5a" letter-spacing="16">THE SERIES</text>
-        <text x="78" y="410" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="18" fill="#a7a6ad" letter-spacing="4">AI/ML • FULL-STACK • ROBOTICS &amp; IOT</text>
-        <text x="78" y="450" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#6d6c75">Yenepoya University • BCA AI &amp; ML Graduate</text>
-      </svg>`)
-    }
+        <text x="72" y="195" font-family="Consolas, monospace" font-size="16" fill="#36D9E8" letter-spacing="3">AI/ML &amp; AI FULL-STACK DEVELOPER | HEALTHCARE AI</text>
+        <text x="72" y="276" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" font-size="56" fill="#F5F7FC">MUHAMMED</text>
+        <text x="72" y="344" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" font-size="56" fill="#4D8DFF">SHEREEF K.</text>
+        <text x="72" y="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#A3AEC0">Python, RAG, Flask/FastAPI, Semantic Search &amp;</text>
+        <text x="72" y="450" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#A3AEC0">Healthcare AI Systems · Dubai / UAE &amp; Global</text>
+        <text x="72" y="545" font-family="Consolas, monospace" font-size="16" fill="#8C9BB5">shereef888k.github.io</text>
+      </svg>`),
+    },
   ])
-  .jpeg({ quality: 86 })
+  .jpeg({ quality: 88 })
   .toFile(`${OUT}/og-image.jpg`);
 
-console.log('Images and assets generated successfully!');
-
+console.log('Images and OG asset generated successfully!');

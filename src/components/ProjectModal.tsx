@@ -1,210 +1,346 @@
-import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { projects, type Project } from '../data/portfolio';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { CheckCircle2, ExternalLink, Image as ImageIcon, Play, X } from 'lucide-react';
+import { projects, robotMedia, type Project } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
-import { EASE, Magnetic } from './fx';
-import { ProjectArt } from './Poster';
+import { GitHubIcon, ProjectVisualArt } from './graphics/VisualAssets';
+import { EASE } from './motion/MotionSystem';
 
-const block = {
-  hidden: { opacity: 0, y: 24, filter: 'blur(8px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE } },
-};
-
-export default function ProjectModal({ project, onClose, onSwitch }: { project: Project; onClose: () => void; onSwitch: (p: Project) => void }) {
+export default function ProjectModal({
+  project,
+  onClose,
+  onSwitch,
+}: {
+  project: Project;
+  onClose: () => void;
+  onSwitch: (p: Project) => void;
+}) {
   useScrollLock(true);
-  const scroller = useRef<HTMLDivElement>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [mediaTab, setMediaTab] = useState<'videos' | 'photos'>('videos');
+  const [activeVideo, setActiveVideo] = useState(0);
+  const [lightboxPhoto, setLightboxPhoto] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     const prevFocus = document.activeElement as HTMLElement | null;
-    closeBtn.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (lightboxPhoto) {
+          setLightboxPhoto(null);
+        } else {
+          onClose();
+        }
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
       prevFocus?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [onClose, lightboxPhoto]);
 
   useEffect(() => {
-    scroller.current?.scrollTo({ top: 0 });
+    scrollerRef.current?.scrollTo({ top: 0 });
   }, [project.id]);
 
-  const more = projects.filter((p) => p.id !== project.id);
+  const otherProjects = projects.filter((p) => p.id !== project.id);
 
   return (
-    <motion.div className="fixed inset-0 z-[140]" role="dialog" aria-modal="true" aria-labelledby={`title-${project.id}-modal`}>
+    <motion.div
+      className="fixed inset-0 z-[140]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`modal-title-${project.id}`}
+    >
       <motion.div
-        className="absolute inset-0 bg-black/80 backdrop-blur-md"
+        className="absolute inset-0 bg-navy/85 backdrop-blur-md"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
       />
-      <div ref={scroller} data-lenis-prevent className="absolute inset-0 overflow-y-auto overscroll-contain" onClick={onClose}>
+
+      <div
+        ref={scrollerRef}
+        data-lenis-prevent
+        className="absolute inset-0 overflow-y-auto overscroll-contain p-0 sm:p-6 md:p-10"
+        onClick={onClose}
+      >
         <motion.div
-          className="relative mx-auto min-h-full max-w-5xl bg-ink-2 shadow-2xl sm:my-10 sm:min-h-0 sm:rounded-2xl"
           onClick={(e) => e.stopPropagation()}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, y: 30, transition: { duration: 0.3 } }}
+          initial={{ opacity: 0, y: 24, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.98 }}
+          transition={{ duration: 0.35, ease: EASE }}
+          className="relative mx-auto min-h-full max-w-4xl overflow-hidden border border-white/10 bg-surface shadow-2xl sm:min-h-0 sm:rounded-2xl"
         >
-          {/* billboard */}
-          <div className="relative h-[52vh] min-h-[340px] overflow-hidden sm:rounded-t-2xl">
-            <motion.div layoutId={`art-${project.id}`} className="absolute inset-0" transition={{ duration: 0.7, ease: EASE }}>
-              <ProjectArt project={project} />
-            </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-2 via-ink-2/30 to-transparent" />
+          {/* Header Visual */}
+          <div className="relative h-60 sm:h-80">
+            <ProjectVisualArt project={project} />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent" />
+
             <button
-              ref={closeBtn}
+              ref={closeRef}
               type="button"
               onClick={onClose}
+              aria-label="Close project details"
               data-cursor="close"
-              aria-label="Close project"
-              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-lg text-bone backdrop-blur transition hover:bg-black"
+              className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-navy/85 text-ink-text backdrop-blur transition hover:border-cyan hover:text-cyan"
             >
-              ✕
+              <X className="h-5 w-5" />
             </button>
-            <div className="absolute inset-x-0 bottom-0 px-5 pb-6 sm:px-10">
-              <motion.p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.34em] text-bone/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-                <span className="font-display text-xl tracking-normal text-crimson-2">S</span> ORIGINAL
-              </motion.p>
-              <motion.h2
-                id={`title-${project.id}-modal`}
-                layoutId={`title-${project.id}`}
-                className="font-display text-[clamp(2.8rem,8vw,6rem)] leading-[0.86] tracking-wide text-bone"
-                transition={{ duration: 0.7, ease: EASE }}
+
+            <div className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-6">
+              <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs">
+                <span className="rounded-full border border-cyan/40 bg-navy/85 px-3 py-1 text-cyan">
+                  {project.category}
+                </span>
+                <span className="rounded-full border border-white/15 bg-navy/85 px-2.5 py-1 text-muted">
+                  {project.status} · {project.year}
+                </span>
+              </div>
+              <h2
+                id={`modal-title-${project.id}`}
+                className="font-display text-2xl font-bold leading-tight text-ink-text sm:text-4xl"
               >
                 {project.title}
-              </motion.h2>
+              </h2>
             </div>
           </div>
 
-          <motion.div className="px-5 pb-12 sm:px-10" initial="hidden" animate="show" transition={{ staggerChildren: 0.08, delayChildren: 0.25 }}>
-            <motion.div variants={block} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-mist">
-              <span className="font-semibold text-[#46e3a8]">{project.year}</span>
-              <span className="h-1 w-1 rounded-full bg-smoke" />
-              <span>{project.genre}</span>
-            </motion.div>
+          {/* Body */}
+          <div className="space-y-8 p-5 sm:p-8">
+            <p className="text-base leading-relaxed text-ink-text/95 sm:text-lg">{project.summary}</p>
 
-            <motion.p variants={block} className="mt-4 max-w-3xl text-lg leading-relaxed text-bone sm:text-xl">
-              {project.logline}
-            </motion.p>
+            {/* Problem & Technical Implementation Grid */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/[0.08] bg-navy/80 p-5">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan">
+                  Problem Solved
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.problem}</p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-navy/80 p-5">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-electric">
+                  Technical Implementation
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.implementation}</p>
+              </div>
+            </div>
 
-            <motion.div variants={block} className="mt-6 flex flex-wrap gap-3">
-              {project.live && (
-                <Magnetic>
+            {/* Links */}
+            {(project.live || project.github) && (
+              <div className="flex flex-wrap gap-3">
+                {project.live && (
                   <a
                     href={project.live}
                     target="_blank"
                     rel="noreferrer"
-                    data-cursor="play"
-                    className="flex min-h-12 items-center gap-2 rounded-md bg-crimson px-6 text-[15px] font-bold text-white shadow-[0_0_40px_rgba(229,19,43,0.4)] transition hover:bg-crimson-2"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-electric/90"
                   >
-                    ▶ Live Application ↗
+                    Open Live Demo
+                    <ExternalLink className="h-4 w-4" />
                   </a>
-                </Magnetic>
-              )}
-              {project.github && (
-                <Magnetic>
+                )}
+                {project.github && (
                   <a
                     href={project.github}
                     target="_blank"
                     rel="noreferrer"
-                    data-cursor="link"
-                    className="flex min-h-12 items-center gap-2 rounded-md bg-bone px-6 text-[15px] font-bold text-ink transition hover:bg-white"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-navy px-5 py-2.5 text-sm font-semibold text-ink-text transition hover:border-cyan/60"
                   >
-                    GitHub Repository ↗
+                    <GitHubIcon className="h-4 w-4" />
+                    View GitHub Repository
                   </a>
-                </Magnetic>
-              )}
-            </motion.div>
-
-            {/* impact */}
-            <motion.section variants={block} className="mt-12">
-              <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Key Metrics & Impact</h3>
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-4">
-                {project.metrics.map((m, i) => (
-                  <motion.div
-                    key={m.label}
-                    className="bg-ink p-4 sm:p-5"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.5 + i * 0.07, duration: 0.5, ease: EASE }}
-                  >
-                    <dd className="font-display text-3xl leading-none tracking-tight text-bone sm:text-4xl">{m.value}</dd>
-                    <dt className="mt-2 text-xs leading-snug text-mist">{m.label}</dt>
-                  </motion.div>
-                ))}
+                )}
               </div>
-            </motion.section>
+            )}
 
-            {/* build / architecture */}
-            <motion.section variants={block} className="mt-12">
-              <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Technical Implementation</h3>
-              <ul className="space-y-3">
-                {project.build.map((b, i) => (
-                  <li key={i} className="flex gap-3 text-sm leading-relaxed text-bone/85 sm:text-[15px]">
-                    <span className="text-crimson-2">▸</span>
-                    <span>{b}</span>
+            {/* Verified Capabilities */}
+            <div>
+              <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan">
+                Key Capabilities
+              </h3>
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {project.highlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-navy/75 p-3.5 text-sm text-muted"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
-            </motion.section>
+            </div>
 
-            {/* features */}
-            <motion.section variants={block} className="mt-12">
-              <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Key Capabilities</h3>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {project.features.map((f, i) => (
-                  <div key={i} className="flex items-center gap-3 rounded-lg bg-white/[0.04] p-3 text-sm text-bone/90">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-crimson-2/20 text-xs text-crimson-2">✓</span>
-                    <span>{f}</span>
+            {/* Hardware Media Gallery for Human Following Robot */}
+            {project.hasHardwareMedia && (
+              <div className="rounded-2xl border border-cyan/25 bg-navy p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan">
+                      Hardware Prototype Documentation
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      Actual build photos and live test demonstrations of the Human Following Robot.
+                    </p>
                   </div>
-                ))}
-              </div>
-            </motion.section>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMediaTab('videos')}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition ${
+                        mediaTab === 'videos' ? 'bg-electric text-white' : 'bg-surface-2 text-muted hover:text-ink-text'
+                      }`}
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      Videos ({robotMedia.videos.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMediaTab('photos')}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition ${
+                        mediaTab === 'photos' ? 'bg-electric text-white' : 'bg-surface-2 text-muted hover:text-ink-text'
+                      }`}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      Photos ({robotMedia.images.length})
+                    </button>
+                  </div>
+                </div>
 
-            {/* stack */}
-            <motion.section variants={block} className="mt-10">
-              <h3 className="mb-3 text-[10px] font-bold uppercase tracking-[0.28em] text-smoke">Stack</h3>
+                {mediaTab === 'videos' ? (
+                  <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+                    <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
+                      <video
+                        key={robotMedia.videos[activeVideo].src}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="aspect-video w-full object-contain"
+                      >
+                        <source src={robotMedia.videos[activeVideo].src} type="video/mp4" />
+                      </video>
+                      <div className="border-t border-white/10 bg-surface px-4 py-2.5 font-mono text-xs text-ink-text">
+                        Demo 0{activeVideo + 1}: {robotMedia.videos[activeVideo].title}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      {robotMedia.videos.map((v, i) => (
+                        <button
+                          key={v.src}
+                          type="button"
+                          onClick={() => setActiveVideo(i)}
+                          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+                            activeVideo === i
+                              ? 'border-cyan/60 bg-surface-2 text-ink-text'
+                              : 'border-white/10 bg-surface/60 text-muted hover:text-ink-text'
+                          }`}
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy font-mono text-xs text-cyan">
+                            0{i + 1}
+                          </span>
+                          <span className="text-xs font-medium">{v.title}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {robotMedia.images.map((img) => (
+                      <button
+                        key={img.src}
+                        type="button"
+                        onClick={() => setLightboxPhoto(img)}
+                        className="group overflow-hidden rounded-xl border border-white/10 bg-surface"
+                      >
+                        <img
+                          src={img.src}
+                          alt={img.alt}
+                          loading="lazy"
+                          decoding="async"
+                          className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Stack */}
+            <div>
+              <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+                Technology Stack
+              </h3>
               <div className="flex flex-wrap gap-2">
-                {project.stack.map((t) => (
-                  <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs font-medium text-bone">
-                    {t}
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded-lg border border-white/10 bg-navy px-3 py-1.5 font-mono text-xs text-ink-text"
+                  >
+                    {tech}
                   </span>
                 ))}
               </div>
-            </motion.section>
+            </div>
 
-            {/* more titles */}
-            <motion.section variants={block} className="mt-16 border-t border-white/10 pt-8">
-              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-mist">More Originals</h3>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {more.map((p) => (
+            {/* Switch to another project */}
+            <div className="border-t border-white/10 pt-6">
+              <p className="mb-3 font-mono text-xs uppercase tracking-[0.18em] text-muted">
+                Explore Other Projects
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {otherProjects.slice(0, 3).map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => onSwitch(p)}
-                    data-cursor="view"
-                    className="group relative aspect-video overflow-hidden rounded-lg bg-ink p-3 text-left ring-1 ring-white/10 transition hover:ring-white/30"
+                    className="rounded-xl border border-white/10 bg-navy p-3.5 text-left transition hover:border-electric/60"
                   >
-                    <div className="absolute inset-0 opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-100">
-                      <ProjectArt project={p} />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                    <div className="absolute inset-x-3 bottom-3">
-                      <p className="font-display text-lg leading-tight tracking-wide text-bone sm:text-xl">{p.title}</p>
-                      <p className="text-[10px] text-mist">{p.genre.split(' • ')[0]}</p>
-                    </div>
+                    <p className="font-mono text-[10px] text-cyan">{p.category}</p>
+                    <p className="mt-1 truncate text-sm font-semibold text-ink-text">{p.shortTitle}</p>
                   </button>
                 ))}
               </div>
-            </motion.section>
-          </motion.div>
+            </div>
+          </div>
         </motion.div>
       </div>
+
+      {/* Photo Lightbox */}
+      <AnimatePresence>
+        {lightboxPhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxPhoto(null)}
+            className="fixed inset-0 z-[160] flex items-center justify-center bg-navy/92 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-navy"
+            >
+              <img src={lightboxPhoto.src} alt={lightboxPhoto.alt} className="max-h-[85vh] w-auto object-contain" />
+              <button
+                type="button"
+                aria-label="Close hardware photo"
+                onClick={() => setLightboxPhoto(null)}
+                className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-navy/85 text-ink-text hover:bg-navy"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
-

@@ -1,6 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useReducedMotionPref } from './useMedia';
+
+gsap.registerPlugin(ScrollTrigger);
 
 type ScrollApi = {
   scrollTo: (target: string | HTMLElement | number, opts?: { offset?: number; immediate?: boolean }) => void;
@@ -16,28 +20,44 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const locks = useRef(0);
 
   useEffect(() => {
-    if (reduced) return;
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    if (reduced) {
+      ScrollTrigger.refresh();
+      return;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      smoothWheel: true,
+      easing: (t) => 1 - Math.pow(1 - t, 4),
+    });
     lenisRef.current = lenis;
-    let raf = 0;
-    const loop = (time: number) => {
-      lenis.raf(time);
-      raf = requestAnimationFrame(loop);
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tickerCb = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    raf = requestAnimationFrame(loop);
+    gsap.ticker.add(tickerCb);
+    gsap.ticker.lagSmoothing(0);
+
     return () => {
-      cancelAnimationFrame(raf);
+      gsap.ticker.remove(tickerCb);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, [reduced]);
 
   const scrollTo = useCallback<ScrollApi['scrollTo']>((target, opts = {}) => {
-    const offset = opts.offset ?? -72;
+    const offset = opts.offset ?? -76;
     const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
     if (el === null) return;
+
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset, immediate: opts.immediate, duration: 1.4 });
+      lenisRef.current.scrollTo(el, {
+        offset,
+        immediate: opts.immediate,
+        duration: 1.2,
+      });
     } else {
       const top = typeof el === 'number' ? el : el.getBoundingClientRect().top + window.scrollY + offset;
       window.scrollTo({ top, behavior: opts.immediate ? 'auto' : 'smooth' });
@@ -67,7 +87,7 @@ export function useSmoothScroll() {
   return ctx;
 }
 
-/** Locks page scroll while `active` is true (used by overlays). */
+/** Locks page scroll while `active` is true (used by overlays and modals). */
 export function useScrollLock(active: boolean) {
   const { lock, unlock } = useSmoothScroll();
   useEffect(() => {

@@ -1,110 +1,83 @@
-# SHEREEF — THE SERIES
+# Muhammed Shereef K. — Developer Portfolio
 
-A cinematic, streaming-inspired portfolio for **Muhammed Shereef K**: AI/ML Developer, Full-Stack Engineer, and Robotics & IoT Specialist.
-Every section is an episode, every project is an Original, and the entire site plays like a series.
+Personal developer portfolio for **Muhammed Shereef K.** — **AI/ML & AI Full-Stack Developer | Healthcare AI**.
 
-> A personal portfolio with a fictional streaming-platform aesthetic. Built with React 18, TypeScript, Tailwind CSS 4, Framer Motion, and Lenis smooth scrolling.
-
----
-
-## 🎬 Features
-
-- **Cinematic Opening Sequence**: Letterbox intro, studio card ("A SHEREEF ORIGINAL"), title reveal ("SHEREEF — THE SERIES"), and interactive start.
-- **"Who's Watching?" Profile Selector**: Switch perspectives between *Shereef* (Main Series), *Recruiter* (Credentials & Skills first), *Developer* (Projects & Stack first), and *Robotics & AI* (IoT Showcase first).
-- **Billboard Hero**: Parallax portrait with 3D mouse tracking tilt, glowing radial atmosphere, particle effects, floating highlight chips, and quick action buttons.
-- **▶ Play Intro Highlight Reel**: Full-screen auto-advancing reel showcasing key highlights, degree, internship, prototypes, and achievements.
-- **Continue Exploring Row**: Real-time viewing progress tracking with Netflix-style episode cards.
-- **Originals (Projects)**: Pinned horizontal parallax sequence on desktop, native swipe rail on mobile/touch devices. Interactive `ProjectModal` with impact metrics, architectural details, and live application links.
-- **Special Feature: IoT & Robotics Showcase**: Dedicated multimedia player with 6 video test flight demonstrations and 4 hardware prototype gallery photos for the **Human Following Robot**.
-- **Top Picks**: Top 10 highlights with giant outline typography and custom poster artwork.
-- **Skill Universe**: Interactive genre categories with mono badges and cross-referenced evidence tags showing where each skill was utilized.
-- **Top Moments & Certifications**: Featured award banner for the **University NSS Best Volunteer Award 2025–26** with ceremony photos and inspirational quote, plus a filterable gallery of 30+ verified PDF certificates.
-- **The Screenplay (Resume)**: Interactive resume sheet preview with full-screen viewer and one-click PDF download (`Muhammed-Shereef-K-Resume.pdf`).
-- **Responsive & Accessible**: Seamlessly adapted for mobile phones, tablets, laptops, and ultra-wide desktops. Supports `prefers-reduced-motion` and keyboard navigation (Esc, Space, Arrow keys, Enter).
+Live site: [https://shereef888k.github.io/](https://shereef888k.github.io/)
 
 ---
 
-## 🛠️ Tech Stack
+## Architecture & Design System
+
+- **Theme**: Midnight Navy (`#080B14`) dark-first design paired with strategic high-contrast light editorial bands (`#F4F7FC`), Electric Blue (`#4D8DFF`), and Cyan (`#36D9E8`) accents.
+- **Typography**: `Space Grotesk` / `Sora` for headings, `Inter` for body copy, and `JetBrains Mono` for technical metadata.
+- **Motion & Graphics**:
+  - **GSAP + ScrollTrigger** for scroll-linked parallax and timeline progression.
+  - **Framer Motion** for component transitions, magnetic controls, 3D card tilt, and active navigation indicators.
+  - **Lenis** smooth scrolling synchronized with GSAP.
+  - Custom interactive 3D-projected neural lattice canvas (`NeuralLatticeCanvas`) and bespoke vector schematics (`ProjectVisualArt`), with full `prefers-reduced-motion` support.
+
+---
+
+## Sections
+
+1. **Hero**: Synchronized with the official master resume (`AI/ML & AI Full-Stack Developer | Healthcare AI`), portrait frame, 3D-projected neural lattice canvas, availability badge (`Immediately Available · UAE Visit Visa · Dubai / UAE & International`), and direct Resume/Work actions.
+2. **About**: Editorial summary, Yenepoya University BCA convocation highlight (`Jul 2023 – May 2026`), languages (`English`, `Hindi`, `Malayalam`), location (`Kasaragod, Kerala, India`), and engineering problem-solving approach.
+3. **Skills**: Interactive domain filter across **Programming & Data**, **AI & Machine Learning**, **Backend & Full-Stack**, **Cloud Platforms**, **Healthcare Technology**, **Robotics & IoT**, and **Developer Tools**.
+4. **Experience**: Interactive GSAP-driven career timeline covering **ShikshaVertex** (`Artificial Intelligence & Medical Coding Intern`, May 2026 – Oct 2026) and **QTest Solutions** (`AI Full Stack Intern`, Mar 2026 – May 2026) with verified certificate previews.
+5. **Projects**: Healthcare AI priority showcase (**Medical Report Analyzer**, **Hospital AI System — Patient Triage & Department Guidance**, **Blood Support System**), **AI Admin Dashboard**, **IMDb Review Sentiment Classifier**, **Netflix Content Explorer**, and **Human Following Robot** (with 4 hardware build photos & 5 demonstration videos).
+6. **Education, Achievements & Certifications**: Yenepoya University BCA details, **University NSS Best Volunteer Award 2025–26** ceremony gallery, and filterable gallery of **33 verified PDF credentials** (starting with the resume's highlighted certifications) with inline PDF preview.
+7. **Contact**: Email (`shereef888k@gmail.com`) with one-click copy interaction, phone (`+91 9207101461`), LinkedIn, GitHub, Portfolio URL, and official Resume PDF (`public/Muhammed-Shereef-K-Resume.pdf`) download/preview.
+
+---
+
+## Tech Stack
 
 - **Framework**: React 18 & TypeScript
 - **Bundler**: Vite 6
 - **Styling**: Tailwind CSS 4 (`@tailwindcss/vite`)
-- **Animations**: Framer Motion 11
-- **Smooth Scrolling**: Lenis (`lenis/react`)
-- **Image Pipeline**: Sharp (`sharp`)
-- **Hosting**: GitHub Pages (via GitHub Actions)
+- **Animation**: GSAP (`gsap` + `ScrollTrigger`), Framer Motion 11, Lenis
+- **Icons**: Lucide React + custom SVG assets
+- **Asset Pipeline**: Sharp (`scripts/build-images.mjs`)
 
 ---
 
-## 🚀 Run Locally
+## Local Development & Production Build
 
 Requires **Node.js 18+** (Node 20+ recommended).
 
 ```bash
-# 1. Install dependencies
+# Install dependencies
 npm install
 
-# 2. Start local development server
+# Start development server
 npm run dev
-```
 
-Open the URL displayed in the terminal (typically `http://localhost:5173`).
-
----
-
-## 📦 Production Build
-
-```bash
-# Build production bundle
+# Type-check and build dist/
 npm run build
 
 # Preview production build locally
 npm run preview
 ```
 
-The optimized static assets are generated in `dist/`.
+To regenerate responsive WebP portraits and the Open Graph social preview image (`public/assets/og-image.jpg`):
+
+```bash
+node scripts/build-images.mjs
+```
 
 ---
 
-## 🌐 GitHub Pages Deployment
+## GitHub Pages Deployment
 
-This repository includes an automated GitHub Actions deployment workflow at `.github/workflows/deploy.yml`.
+Deployment is automated via `.github/workflows/deploy.yml`:
 
-### How It Works:
-1. When code is pushed to the `main` branch, GitHub Actions automatically:
-   - Sets up Node.js 20
-   - Runs `npm ci`
-   - Executes `npm run build`
-   - Publishes the `dist/` directory directly to GitHub Pages.
-
-### Verification in GitHub Repository Settings:
-1. Go to **Settings** → **Pages**.
-2. Under **Build and deployment** → **Source**, select **GitHub Actions**.
-3. Any push to `main` will build and publish your portfolio at `https://shereef888k.github.io/`.
+1. Push changes to the `main` branch.
+2. GitHub Actions sets up Node.js 20, runs `npm ci`, executes `npm run build`, and deploys `./dist` to GitHub Pages (`base: './'` in `vite.config.ts`).
+3. Ensure **Settings → Pages → Source** is set to **GitHub Actions** in your repository settings.
 
 ---
 
-## 📝 Updating Portfolio Content
+## Updating Content
 
-All content is centralized in a single source of truth:
-👉 [`src/data/portfolio.ts`](src/data/portfolio.ts)
-
-| To Update | File / Section |
-|---|---|
-| Name, bio, email, social links, resume | `profile` in `src/data/portfolio.ts` |
-| Projects & live demo links | `projects` in `src/data/portfolio.ts` |
-| IoT Showcase videos & photos | `robotMedia` in `src/data/portfolio.ts` |
-| Achievements & NSS ceremony moments | `achievements` in `src/data/portfolio.ts` |
-| Certifications & PDF links | `certifications` in `src/data/portfolio.ts` |
-| Skills & evidence references | `skillCategories` & `skillEvidence` in `src/data/portfolio.ts` |
-| Seasons & journey episodes | `seasons` in `src/data/portfolio.ts` |
-| Top 10 row | `topPicks` in `src/data/portfolio.ts` |
-| ▶ Play Intro slides | `introSlides` in `src/data/portfolio.ts` |
-
----
-
-## 📄 License & Attribution
-
-Designed and developed for **Muhammed Shereef K**.
-Inspired by modern streaming cinematic interfaces. All project data, certifications, and media are authentic works of Muhammed Shereef K.
-
+All portfolio content is centralized in [`src/data/portfolio.ts`](src/data/portfolio.ts).
+The official resume PDF is located at `public/Muhammed-Shereef-K-Resume.pdf`.

@@ -1,213 +1,313 @@
-import { useRef } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { achievements, certifications, education, profile, projects, type ProfileId } from '../data/portfolio';
-import { useFinePointer } from '../hooks/useMedia';
+import { useEffect, useRef } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, ArrowUpRight, Download, FileText } from 'lucide-react';
+import { certifications, profile, projects } from '../data/portfolio';
 import { useSmoothScroll } from '../hooks/smoothScroll';
-import { EASE, Magnetic, Particles } from './fx';
-import { SeriesMark } from './Poster';
+import { useFinePointer, useReducedMotionPref } from '../hooks/useMedia';
+import { NeuralLatticeCanvas } from './graphics/VisualAssets';
+import { AnimatedStat, EASE, Magnetic, RevealHeading, TiltCard } from './motion/MotionSystem';
 
-const container = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } } };
-const item = {
-  hidden: { opacity: 0, y: 28, filter: 'blur(10px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.9, ease: EASE } },
-};
+gsap.registerPlugin(ScrollTrigger);
 
-export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => void; onResume: () => void; profileId: ProfileId }) {
-  const ref = useRef<HTMLElement>(null);
+export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const parallaxRef = useRef<HTMLDivElement>(null);
+  const latticeParallaxRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotionPref();
   const fine = useFinePointer();
   const { scrollTo } = useSmoothScroll();
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-30%']);
-  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
-  const blackout = useTransform(scrollYProgress, [0.35, 1], [0, 1]);
+  // Gentle mouse-follow ambient glow on desktop only
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 65, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 65, damping: 24 });
+  const aura1X = useTransform(smoothX, [-1, 1], [-22, 22]);
+  const aura1Y = useTransform(smoothY, [-1, 1], [-16, 16]);
+  const aura2X = useTransform(smoothX, [-1, 1], [16, -16]);
+  const aura2Y = useTransform(smoothY, [-1, 1], [14, -14]);
 
-  // pointer parallax (desktop)
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const px = useSpring(mx, { stiffness: 60, damping: 18 });
-  const py = useSpring(my, { stiffness: 60, damping: 18 });
-  const imgRotY = useTransform(px, [-1, 1], [-4, 4]);
-  const imgRotX = useTransform(py, [-1, 1], [3, -3]);
-  const imgShiftX = useTransform(px, [-1, 1], [-10, 10]);
-  const chipX = useTransform(px, [-1, 1], [18, -18]);
-  const chipY = useTransform(py, [-1, 1], [12, -12]);
-  const glowX = useTransform(px, [-1, 1], ['-6%', '6%']);
+  useEffect(() => {
+    if (reduced || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      if (parallaxRef.current) {
+        gsap.to(parallaxRef.current, {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+      if (latticeParallaxRef.current) {
+        gsap.to(latticeParallaxRef.current, {
+          yPercent: -6,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    }, sectionRef);
 
-  const meta = [
-    education[0].period,
-    'BCA AIML & Robotics',
-    `${projects.length} Originals`,
-    `${certifications.length} Certifications`,
-  ];
+    return () => ctx.revert();
+  }, [reduced]);
 
-  const floating = [
-    { text: education[0].score, sub: education[0].school.split(' (')[0], pos: 'left-[2%] top-[30%]', depth: 1 },
-    { text: achievements[0].laurel, sub: achievements[0].org.split(' (')[0], pos: 'right-[0%] top-[18%]', depth: -1 },
-    { text: 'Python · RAG · Robotics', sub: 'Primary Stack', pos: 'right-[4%] bottom-[24%]', depth: 0.6 },
-  ];
+  const container = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.08, delayChildren: 0.06 } },
+  };
+
+  const revealItem = {
+    hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.65, ease: EASE },
+    },
+  };
 
   return (
     <section
-      id="top"
-      ref={ref}
-      className="relative min-h-[100svh] overflow-hidden"
+      id="home"
+      ref={sectionRef}
       onPointerMove={(e) => {
-        if (!fine) return;
-        mx.set((e.clientX / window.innerWidth) * 2 - 1);
-        my.set((e.clientY / window.innerHeight) * 2 - 1);
+        if (!fine || reduced || e.pointerType === 'touch') return;
+        mouseX.set((e.clientX / window.innerWidth) * 2 - 1);
+        mouseY.set((e.clientY / window.innerHeight) * 2 - 1);
       }}
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy pt-24 pb-8 md:pt-28 md:pb-10"
     >
-      {/* atmosphere */}
-      <motion.div aria-hidden className="absolute inset-0" style={{ x: glowX }}>
-        <div className="absolute right-[-10%] top-[-10%] h-[90vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(229,19,43,0.38),rgba(229,19,43,0.08)_55%,transparent)] blur-2xl lg:right-[-4%] lg:w-[60vw]" />
-        <div className="absolute bottom-[-20%] left-[-10%] h-[70vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(90,20,120,0.25),transparent)] blur-2xl" />
-      </motion.div>
-      <Particles className="z-[1]" />
-      <div aria-hidden className="absolute inset-0 z-[1] overflow-hidden">
-        <span className="light-streak left-[40%] top-[22%] w-[50vw]" style={{ animationDelay: '1.2s' }} />
-        <span className="light-streak left-[30%] top-[64%] w-[40vw]" style={{ animationDelay: '3.6s' }} />
-        <span className="light-streak left-[55%] top-[44%] w-[30vw]" style={{ animationDelay: '5.2s' }} />
+      {/* Architectural grid + mouse-reactive ambient depth (desktop only) */}
+      <div aria-hidden className="bg-tech-grid pointer-events-none absolute inset-0 opacity-70" />
+      <motion.div
+        aria-hidden
+        style={fine && !reduced ? { x: aura1X, y: aura1Y } : undefined}
+        className="pointer-events-none absolute -right-24 top-[-14%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(77,141,255,0.16),transparent)] blur-2xl"
+      />
+      <motion.div
+        aria-hidden
+        style={fine && !reduced ? { x: aura2X, y: aura2Y } : undefined}
+        className="pointer-events-none absolute -left-24 bottom-[-12%] h-[480px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(54,217,232,0.09),transparent)] blur-2xl"
+      />
+
+      {/* Interactive 3D neural lattice canvas on separate GSAP layer */}
+      <div
+        ref={latticeParallaxRef}
+        className="pointer-events-none absolute right-[-18%] top-[8%] h-[460px] w-[460px] opacity-45 sm:right-[-6%] sm:h-[580px] sm:w-[580px] lg:right-[1%] lg:top-[7%] lg:h-[640px] lg:w-[640px] lg:opacity-70"
+      >
+        <NeuralLatticeCanvas />
       </div>
 
-      {/* portrait */}
-      <motion.div
-        className="absolute inset-x-0 top-12 z-[2] flex h-[64svh] items-end justify-center sm:h-[70svh] lg:bottom-0 lg:left-auto lg:right-[3vw] lg:top-20 lg:h-auto lg:w-[54vw] xl:right-[6vw] xl:w-[48vw]"
-        style={{ y: imgY, scale: imgScale, opacity: fade }}
-      >
+      {/* Main Content */}
+      <div className="gutter relative z-10 my-auto">
+        <div className="container-max grid items-center gap-10 lg:grid-cols-[1.22fr_minmax(0,0.82fr)] lg:gap-12">
+          {/* Left Editorial Typography */}
+          <motion.div variants={container} initial="hidden" animate="show" className="max-w-3xl">
+            <motion.div variants={revealItem} className="mb-5 flex flex-wrap items-center gap-3">
+              {profile.availableForOpportunities && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-surface-2/90 px-3.5 py-1.5 font-mono text-[11px] font-medium text-cyan">
+                  <span className="relative flex h-2 w-2">
+                    {!reduced && (
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan opacity-60" />
+                    )}
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan shadow-[0_0_8px_#36D9E8]" />
+                  </span>
+                  {profile.availabilityText}
+                </span>
+              )}
+              <span className="font-mono text-xs tracking-[0.16em] text-dim">
+                KASARAGOD, IN · BCA &apos;26
+              </span>
+            </motion.div>
+
+            <motion.p
+              variants={revealItem}
+              className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-[0.26em] text-electric sm:text-sm"
+            >
+              {profile.heroEyebrow}
+            </motion.p>
+
+            <h1 className="font-display text-[clamp(2.15rem,4.5vw,4.25rem)] font-bold leading-[0.98] tracking-[-0.03em] text-ink-text">
+              <RevealHeading as="span" text={profile.heroTitle} immediate delay={0.08} className="block" />
+              <RevealHeading
+                as="span"
+                text={profile.heroSubtitle}
+                immediate
+                delay={0.22}
+                className="mt-1.5 block bg-gradient-to-r from-ink-text via-ink-text to-cyan bg-clip-text text-transparent"
+              />
+            </h1>
+
+            <motion.p
+              variants={revealItem}
+              className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-[17px]"
+            >
+              {profile.heroDescription}
+            </motion.p>
+
+            {/* Role badges */}
+            <motion.div variants={revealItem} className="mt-5 flex flex-wrap gap-2">
+              {profile.positions.map((pos) => (
+                <span
+                  key={pos}
+                  className="rounded-md border border-white/10 bg-surface px-3 py-1 font-mono text-xs text-ink-text/90 transition hover:border-electric/45"
+                >
+                  {pos}
+                </span>
+              ))}
+            </motion.div>
+
+            {/* Primary CTAs */}
+            <motion.div variants={revealItem} className="mt-7 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <button
+                  type="button"
+                  data-cursor="view"
+                  onClick={() => scrollTo('#projects', { offset: -74 })}
+                  className="group inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-electric px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(77,141,255,0.32)] transition hover:bg-electric/90 sm:px-7"
+                >
+                  View My Work
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
+              </Magnetic>
+
+              <Magnetic>
+                <a
+                  href={profile.resumePdf}
+                  download="Muhammed-Shereef-K-Resume.pdf"
+                  data-cursor="open"
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-xl border border-white/15 bg-surface px-5 py-3 text-sm font-semibold text-ink-text transition hover:border-cyan/60 hover:bg-surface-2 sm:px-6"
+                >
+                  <Download className="h-4 w-4 text-cyan" />
+                  Download Resume
+                </a>
+              </Magnetic>
+
+              <motion.button
+                type="button"
+                whileTap={reduced ? undefined : { scale: 0.97 }}
+                onClick={onOpenResume}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl px-3.5 py-3 font-mono text-xs font-medium text-muted transition hover:text-ink-text"
+              >
+                <FileText className="h-4 w-4" />
+                Preview CV
+              </motion.button>
+            </motion.div>
+          </motion.div>
+
+          {/* Right Portrait & Technical Spec Frame */}
+          <div ref={parallaxRef} className="mx-auto w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[400px]">
+            <motion.div
+              initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.16, ease: EASE }}
+            >
+              <TiltCard max={4} lift={0} className="rounded-2xl">
+                <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-surface/95 p-3 shadow-[0_28px_72px_rgba(0,0,0,0.6)] backdrop-blur-sm">
+                  <div className="mb-2.5 flex items-center justify-between px-1 font-mono text-[10px] tracking-[0.16em] text-muted">
+                    <span className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-electric" />
+                      MSK // AI_HEALTH_TECH
+                    </span>
+                    <span className="text-cyan">HEALTHCARE_AI</span>
+                  </div>
+
+                  <div className="relative aspect-[4/4.5] overflow-hidden rounded-xl bg-navy">
+                    <img
+                      src={profile.portrait.src}
+                      srcSet={profile.portrait.srcSet}
+                      sizes="(max-width: 1024px) 88vw, 400px"
+                      alt={profile.portrait.alt}
+                      fetchPriority="high"
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy via-transparent to-transparent opacity-85"
+                    />
+
+                    <div className="absolute inset-x-4 bottom-4">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan">
+                        Yenepoya University · Microsoft Collab
+                      </p>
+                      <p className="mt-0.5 font-display text-lg font-semibold text-ink-text">
+                        {profile.fullName}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </TiltCard>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Verified Metrics Strip + Scroll Cue */}
+      <div className="gutter relative z-10 mt-10">
         <motion.div
-          className="relative h-full w-full lg:h-[86vh]"
-          style={{ rotateY: imgRotY, rotateX: imgRotX, x: imgShiftX, transformPerspective: 1200 }}
-          initial={{ clipPath: 'inset(100% -30% -10% -30%)', opacity: 0 }}
-          animate={{ clipPath: 'inset(-30% -30% -10% -30%)', opacity: 1 }}
-          transition={{ duration: 1.6, ease: EASE, delay: 0.1 }}
+          initial={reduced ? undefined : { opacity: 0, y: 12 }}
+          animate={reduced ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
+          className="container-max flex flex-col justify-between gap-5 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center"
         >
-          {/* rim light ring */}
-          <div aria-hidden className="absolute bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 rounded-full border border-crimson-2/20 shadow-[0_0_120px_rgba(229,19,43,0.35),inset_0_0_80px_rgba(229,19,43,0.18)]" />
-          <img
-            src={profile.portrait.src}
-            srcSet={profile.portrait.srcSet}
-            sizes="(max-width: 1024px) 100vw, 54vw"
-            alt={profile.portrait.alt}
-            className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 rounded-3xl object-contain object-bottom drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)] [mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
-          />
-          {/* crimson rim light on the image edge */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_30%,rgba(255,61,90,0.16),transparent_70%)] mix-blend-screen" />
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:flex sm:flex-wrap sm:items-center sm:gap-10">
+            <div>
+              <dd className="font-display text-2xl font-bold text-ink-text">
+                <AnimatedStat value={2026} />
+              </dd>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                BCA AI &amp; Robotics Graduate
+              </dt>
+            </div>
+            <div>
+              <dd className="font-display text-2xl font-bold text-electric">
+                <AnimatedStat value={5} />
+              </dd>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                Microsoft Certifications
+              </dt>
+            </div>
+            <div>
+              <dd className="font-display text-2xl font-bold text-cyan">
+                <AnimatedStat value={projects.length} />
+              </dd>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                Featured Projects
+              </dt>
+            </div>
+            <div>
+              <dd className="font-display text-2xl font-bold text-ink-text">
+                <AnimatedStat value={certifications.length} />
+              </dd>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                Verified Credentials
+              </dt>
+            </div>
+          </dl>
 
-          {/* floating UI chips */}
-          {floating.map((f, i) => (
-            <FloatChip key={f.text} {...f} index={i} mx={chipX} my={chipY} />
-          ))}
-        </motion.div>
-      </motion.div>
-
-      {/* readability gradients */}
-      <div aria-hidden className="absolute inset-x-0 top-[40svh] z-[3] h-[36svh] bg-gradient-to-b from-transparent via-ink/70 to-ink lg:hidden" />
-      <div aria-hidden className="absolute inset-0 z-[3] hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgba(7,7,10,0.7)_32%,transparent_58%)] lg:block" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 z-[3] h-48 bg-gradient-to-t from-ink to-transparent" />
-
-      {/* copy */}
-      <motion.div
-        className="gutter relative z-[4] flex min-h-[100svh] flex-col justify-end pb-16 pt-[54svh] sm:pb-20 lg:max-w-[52vw] lg:justify-center lg:pb-0 lg:pt-24"
-        style={{ y: textY, opacity: fade }}
-        variants={container}
-        initial="hidden"
-        animate="show"
-      >
-        <motion.div variants={item} className="mb-3 text-lg">
-          <SeriesMark />
-        </motion.div>
-        <motion.h1 variants={item} className="font-display leading-[0.82] tracking-[0.02em] text-bone" style={{ fontSize: 'clamp(4rem, 12vw, 11rem)' }}>
-          <span className="shimmer-text">{profile.firstName}</span>
-        </motion.h1>
-        <motion.p variants={item} className="mt-1 font-sans text-sm font-bold tracking-[0.62em] text-crimson-2 sm:text-base">
-          {profile.seriesTag}
-        </motion.p>
-
-        <motion.div variants={item} className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] font-medium text-mist">
-          <span className="rounded border border-white/25 px-1.5 py-px text-[10px] font-bold tracking-wider text-bone">AI·ML·IoT</span>
-          {meta.map((m, i) => (
-            <span key={m} className="flex items-center gap-3">
-              {i > 0 && <span className="h-1 w-1 rounded-full bg-smoke" />}
-              {m}
-            </span>
-          ))}
-        </motion.div>
-
-        <motion.p variants={item} className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/90 sm:text-xs sm:tracking-[0.34em]">
-          {profile.tagline.join(' • ')}
-        </motion.p>
-
-        <motion.p variants={item} className="mt-4 max-w-xl text-[15px] leading-relaxed text-bone/80 sm:text-base">
-          {profile.intro}
-        </motion.p>
-
-        <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-3">
-          <Magnetic>
-            <button
-              type="button"
-              data-cursor="play"
-              onClick={onPlay}
-              className="flex min-h-12 items-center gap-3 rounded-md bg-bone px-6 py-3 text-[15px] font-bold text-ink transition hover:bg-white sm:px-8"
-            >
-              <span className="text-lg">▶</span> Play Intro
-            </button>
-          </Magnetic>
-          <Magnetic>
-            <button
-              type="button"
-              onClick={onResume}
-              className={`flex min-h-12 items-center gap-3 rounded-md px-6 py-3 text-[15px] font-semibold transition sm:px-8 ${
-                profileId === 'recruiter' ? 'bg-crimson text-white shadow-[0_0_30px_rgba(229,19,43,0.4)]' : 'glass text-bone hover:bg-white/15'
-              }`}
-            >
-              <span className="text-lg">⤓</span> View Resume
-            </button>
-          </Magnetic>
-          <Magnetic>
-            <button
-              type="button"
-              onClick={() => scrollTo(profileId === 'creative' ? '#iot' : '#originals')}
-              className="glass flex min-h-12 items-center gap-3 rounded-md px-6 py-3 text-[15px] font-semibold text-bone transition hover:bg-white/15 sm:px-8"
-            >
-              <span className="text-xl leading-none">＋</span> {profileId === 'creative' ? 'IoT Showcase' : 'Featured Work'}
-            </button>
-          </Magnetic>
           <button
             type="button"
-            onClick={() => scrollTo('#about')}
-            aria-label="More info"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 text-lg text-bone transition hover:border-bone hover:bg-white/10"
+            onClick={() => scrollTo('#about', { offset: -74 })}
+            className="group inline-flex items-center gap-3 self-start font-mono text-xs tracking-[0.18em] text-muted transition hover:text-cyan sm:self-auto"
           >
-            ⓘ
+            <span>SCROLL TO EXPLORE</span>
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition group-hover:border-cyan/60">
+              <span className={reduced ? '' : 'animate-scroll-cue'}>
+                <ArrowDown className="h-3.5 w-3.5" />
+              </span>
+            </span>
           </button>
         </motion.div>
-      </motion.div>
-
-      <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-ink" style={{ opacity: blackout }} />
+      </div>
     </section>
-  );
-}
-
-type MV = ReturnType<typeof useTransform<number, number>>;
-
-function FloatChip({ text, sub, pos, depth, index, mx, my }: { text: string; sub: string; pos: string; depth: number; index: number; mx: MV; my: MV }) {
-  const x = useTransform(mx, (n: number) => n * depth);
-  const y = useTransform(my, (n: number) => n * depth);
-  return (
-    <motion.div
-      className={`glass absolute hidden rounded-xl px-4 py-2.5 md:block ${pos}`}
-      style={{ x, y }}
-      initial={{ opacity: 0, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, filter: 'blur(0px)' }}
-      transition={{ duration: 0.9, delay: 1.2 + index * 0.18, ease: EASE }}
-    >
-      <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 5 + index, repeat: Infinity, ease: 'easeInOut' }}>
-        <p className="text-sm font-semibold text-bone">{text}</p>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-mist">{sub}</p>
-      </motion.div>
-    </motion.div>
   );
 }
